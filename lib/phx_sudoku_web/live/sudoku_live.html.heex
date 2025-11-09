@@ -1,0 +1,141 @@
+<Layouts.app flash={@flash}>
+  <div class="space-y-6">
+    <div class="text-center">
+      <h1 class="text-4xl font-bold mb-2">Sudoku Solver</h1>
+      <p class="text-lg text-base-content/70">Enter your puzzle and choose an algorithm to solve it</p>
+    </div>
+
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <div class="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between mb-4">
+          <div class="form-control w-full md:w-auto">
+            <label class="label">
+              <span class="label-text font-semibold">Algorithm</span>
+            </label>
+            <select
+              class="select select-bordered w-full md:w-auto"
+              phx-change="select_algorithm"
+              name="algorithm"
+            >
+              <option
+                :for={{label, module} <- @algorithms}
+                value={inspect(module)}
+                selected={@selected_algorithm == module}
+              >
+                {label}
+              </option>
+            </select>
+          </div>
+
+          <div class="flex gap-2">
+            <button
+              class="btn btn-primary"
+              phx-click="solve"
+              disabled={@solving}
+            >
+              <%= if @solving, do: "Solving...", else: "Solve" %>
+            </button>
+            <button
+              class="btn btn-ghost"
+              phx-click="clear"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <%= if @error do %>
+          <div class="alert alert-error mb-4">
+            <.icon name="hero-exclamation-circle" class="size-5" />
+            <span>{@error}</span>
+          </div>
+        <% end %>
+
+        <div class="flex flex-col lg:flex-row gap-8 justify-center items-start">
+          {# Input Grid #}
+          <div class="flex-1">
+            <h2 class="text-xl font-semibold mb-3 text-center">Input Grid</h2>
+            <div class="grid grid-cols-9 gap-0 border-2 border-base-content/20 rounded-lg overflow-hidden mx-auto" style="max-width: fit-content;">
+              <%= for {row, row_idx} <- Enum.with_index(@grid) do %>
+                <%= for {cell_value, col_idx} <- Enum.with_index(row) do %>
+                  <% 
+                    display_value = if cell_value == 0 or cell_value == "", do: "", else: cell_value
+                    
+                    border_classes = [
+                      if(rem(row_idx, 3) == 0, do: "border-t-2", else: "border-t"),
+                      if(rem(col_idx, 3) == 0, do: "border-l-2", else: "border-l"),
+                      if(col_idx == 8, do: "border-r-2", else: ""),
+                      if(row_idx == 8, do: "border-b-2", else: "")
+                    ]
+                    |> Enum.filter(&(&1 != ""))
+                    |> Enum.join(" ")
+                    
+                    cell_classes = [
+                      "w-10 h-10 sm:w-12 sm:h-12 text-center text-lg font-semibold border-base-content/20",
+                      border_classes,
+                      "bg-base-100",
+                      "focus:outline-none focus:ring-2 focus:ring-primary"
+                    ]
+                    |> Enum.join(" ")
+                  %>
+                  <input
+                    type="text"
+                    class={cell_classes}
+                    value={display_value}
+                    maxlength="1"
+                    pattern="[1-9]"
+                    phx-hook="SudokuCell"
+                    data-row={row_idx}
+                    data-col={col_idx}
+                    id={"cell_#{row_idx}_#{col_idx}"}
+                  />
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+
+          {# Solved Grid #}
+          <%= if @solved_grid do %>
+            <div class="flex-1">
+              <h2 class="text-xl font-semibold mb-3 text-center">Solution</h2>
+              <div class="grid grid-cols-9 gap-0 border-2 border-primary rounded-lg overflow-hidden mx-auto" style="max-width: fit-content;">
+                <%= for {row, row_idx} <- Enum.with_index(@solved_grid) do %>
+                  <%= for {cell_value, col_idx} <- Enum.with_index(row) do %>
+                    <% 
+                      original_value = @grid |> Enum.at(row_idx) |> Enum.at(col_idx)
+                      is_new = original_value == 0 or original_value == ""
+                      display_value = if cell_value == 0 or cell_value == "", do: "", else: cell_value
+                      
+                      border_classes = [
+                        if(rem(row_idx, 3) == 0, do: "border-t-2", else: "border-t"),
+                        if(rem(col_idx, 3) == 0, do: "border-l-2", else: "border-l"),
+                        if(col_idx == 8, do: "border-r-2", else: ""),
+                        if(row_idx == 8, do: "border-b-2", else: "")
+                      ]
+                      |> Enum.filter(&(&1 != ""))
+                      |> Enum.join(" ")
+                      
+                      cell_classes = [
+                        "w-10 h-10 sm:w-12 sm:h-12 text-center text-lg font-semibold border-base-content/20",
+                        border_classes,
+                        if(is_new, do: "bg-primary/10 text-primary font-bold", else: "bg-base-100"),
+                        "focus:outline-none"
+                      ]
+                      |> Enum.join(" ")
+                    %>
+                    <input
+                      type="text"
+                      class={cell_classes}
+                      value={display_value}
+                      readonly
+                    />
+                  <% end %>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layouts.app>

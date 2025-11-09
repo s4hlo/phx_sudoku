@@ -25,11 +25,33 @@ import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/phx_sudoku"
 import topbar from "../vendor/topbar"
 
+// Sudoku cell hook to handle cell updates
+const SudokuCell = {
+  mounted() {
+    this.el.addEventListener("input", (e) => {
+      const value = e.target.value.replace(/[^1-9]/g, "")
+      e.target.value = value
+    })
+    
+    this.el.addEventListener("blur", (e) => {
+      const row = this.el.dataset.row
+      const col = this.el.dataset.col
+      const value = e.target.value
+      
+      this.pushEvent("update_cell", {
+        row: row,
+        col: col,
+        value: value
+      })
+    })
+  }
+}
+
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks},
+  hooks: {...colocatedHooks, SudokuCell},
 })
 
 // Show progress bar on live navigation and form submits
