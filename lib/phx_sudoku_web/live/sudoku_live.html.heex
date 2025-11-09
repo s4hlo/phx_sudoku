@@ -2,7 +2,9 @@
   <div class="space-y-6">
     <div class="text-center">
       <h1 class="text-4xl font-bold mb-2">Sudoku Solver</h1>
-      <p class="text-lg text-base-content/70">Enter your puzzle and choose an algorithm to solve it</p>
+      <p class="text-lg text-base-content/70">
+        Enter your puzzle and choose an algorithm to solve it
+      </p>
     </div>
 
     <div class="card bg-base-100 shadow-xl">
@@ -33,7 +35,7 @@
               phx-click="solve"
               disabled={@solving}
             >
-              <%= if @solving, do: "Solving...", else: "Solve" %>
+              {if @solving, do: "Solving...", else: "Solve"}
             </button>
             <button
               class="btn btn-ghost"
@@ -55,13 +57,17 @@
           {# Input Grid #}
           <div class="flex-1">
             <h2 class="text-xl font-semibold mb-3 text-center">Input Grid</h2>
-            <div class="grid grid-cols-9 gap-0 border-2 border-base-content/20 rounded-lg overflow-hidden mx-auto" style="max-width: fit-content;">
+            <div
+              class="grid grid-cols-9 gap-0 border-2 border-base-content/20 rounded-lg overflow-hidden mx-auto"
+              style="max-width: fit-content;"
+            >
               <%= for {row, row_idx} <- Enum.with_index(@grid) do %>
                 <%= for {cell_value, col_idx} <- Enum.with_index(row) do %>
-                  <% 
-                    display_value = if cell_value == 0 or cell_value == "", do: "", else: cell_value
-                    
-                    border_classes = [
+                  <% display_value =
+                    if cell_value == 0 or cell_value == "", do: "", else: cell_value
+
+                  border_classes =
+                    [
                       if(rem(row_idx, 3) == 0, do: "border-t-2", else: "border-t"),
                       if(rem(col_idx, 3) == 0, do: "border-l-2", else: "border-l"),
                       if(col_idx == 8, do: "border-r-2", else: ""),
@@ -69,15 +75,15 @@
                     ]
                     |> Enum.filter(&(&1 != ""))
                     |> Enum.join(" ")
-                    
-                    cell_classes = [
+
+                  cell_classes =
+                    [
                       "w-10 h-10 sm:w-12 sm:h-12 text-center text-lg font-semibold border-base-content/20",
                       border_classes,
                       "bg-base-100",
                       "focus:outline-none focus:ring-2 focus:ring-primary"
                     ]
-                    |> Enum.join(" ")
-                  %>
+                    |> Enum.join(" ") %>
                   <input
                     type="text"
                     class={cell_classes}
@@ -98,15 +104,20 @@
           <%= if @solved_grid do %>
             <div class="flex-1">
               <h2 class="text-xl font-semibold mb-3 text-center">Solution</h2>
-              <div class="grid grid-cols-9 gap-0 border-2 border-primary rounded-lg overflow-hidden mx-auto" style="max-width: fit-content;">
+              <div
+                class="grid grid-cols-9 gap-0 border-2 border-primary rounded-lg overflow-hidden mx-auto"
+                style="max-width: fit-content;"
+              >
                 <%= for {row, row_idx} <- Enum.with_index(@solved_grid) do %>
                   <%= for {cell_value, col_idx} <- Enum.with_index(row) do %>
-                    <% 
-                      original_value = @grid |> Enum.at(row_idx) |> Enum.at(col_idx)
-                      is_new = original_value == 0 or original_value == ""
-                      display_value = if cell_value == 0 or cell_value == "", do: "", else: cell_value
-                      
-                      border_classes = [
+                    <% original_value = @grid |> Enum.at(row_idx) |> Enum.at(col_idx)
+                    is_new = original_value == 0 or original_value == ""
+
+                    display_value =
+                      if cell_value == 0 or cell_value == "", do: "", else: cell_value
+
+                    border_classes =
+                      [
                         if(rem(row_idx, 3) == 0, do: "border-t-2", else: "border-t"),
                         if(rem(col_idx, 3) == 0, do: "border-l-2", else: "border-l"),
                         if(col_idx == 8, do: "border-r-2", else: ""),
@@ -114,15 +125,18 @@
                       ]
                       |> Enum.filter(&(&1 != ""))
                       |> Enum.join(" ")
-                      
-                      cell_classes = [
+
+                    cell_classes =
+                      [
                         "w-10 h-10 sm:w-12 sm:h-12 text-center text-lg font-semibold border-base-content/20",
                         border_classes,
-                        if(is_new, do: "bg-primary/10 text-primary font-bold", else: "bg-base-100"),
+                        if(is_new,
+                          do: "bg-primary/10 text-primary font-bold",
+                          else: "bg-base-100"
+                        ),
                         "focus:outline-none"
                       ]
-                      |> Enum.join(" ")
-                    %>
+                      |> Enum.join(" ") %>
                     <input
                       type="text"
                       class={cell_classes}
@@ -135,6 +149,30 @@
             </div>
           <% end %>
         </div>
+
+        <%= if @debug_input do %>
+          <div class="bg-base-200 rounded-lg p-4 mb-4">
+            <h3 class="text-lg font-semibold mb-2">Debug Info</h3>
+            <div class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <h4 class="font-medium mb-2">grid_list (Input to solve function):</h4>
+                  <pre class="bg-base-300 p-2 rounded text-xs overflow-auto max-h-48"><code phx-no-curly-interpolation>{inspect(@debug_input, pretty: true)}</code></pre>
+                </div>
+                <div>
+                  <h4 class="font-medium mb-2">result (Result from solve function):</h4>
+                  <pre class="bg-base-300 p-2 rounded text-xs overflow-auto max-h-48"><code phx-no-curly-interpolation>{if @debug_result, do: inspect(@debug_result, pretty: true), else: "nil"}</code></pre>
+                </div>
+              </div>
+              <%= if @debug_error do %>
+                <div>
+                  <h4 class="font-medium mb-2 text-error">Error Details:</h4>
+                  <pre class="bg-error/20 p-2 rounded text-xs overflow-auto max-h-48 text-error"><code phx-no-curly-interpolation>{@debug_error}</code></pre>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
       </div>
     </div>
   </div>

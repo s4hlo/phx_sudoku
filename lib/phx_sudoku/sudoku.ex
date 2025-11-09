@@ -1,7 +1,7 @@
 defmodule PhxSudoku.Sudoku do
   @moduledoc """
   Main module for solving Sudoku puzzles.
-  
+
   Supports multiple solving algorithms. By default, uses backtracking.
   """
 
