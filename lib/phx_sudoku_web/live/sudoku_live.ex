@@ -18,9 +18,7 @@ defmodule PhxSudokuWeb.SudokuLive do
      |> assign(:selected_algorithm, PhxSudoku.Sudoku.Backtracking)
      |> assign(:algorithms, @algorithms)
      |> assign(:solving, false)
-     |> assign(:error, nil)
-     |> assign(:debug_input, nil)
-     |> assign(:debug_result, nil)}
+     |> assign(:error, nil)}
   end
 
   def handle_event("update_cell", %{"row" => row_str, "col" => col_str, "value" => value}, socket) do
@@ -86,10 +84,7 @@ defmodule PhxSudokuWeb.SudokuLive do
          :error,
          "Sudoku inválido! Verifique se não há números duplicados na mesma linha, coluna ou caixa 3x3."
        )
-       |> assign(:solved_grid, nil)
-       |> assign(:debug_input, grid_list)
-       |> assign(:debug_result, nil)
-       |> assign(:debug_error, nil)}
+       |> assign(:solved_grid, nil)}
     else
       socket =
         socket
@@ -143,10 +138,7 @@ defmodule PhxSudokuWeb.SudokuLive do
      socket
      |> assign(:grid, create_empty_grid(@grid_size))
      |> assign(:solved_grid, nil)
-     |> assign(:error, nil)
-     |> assign(:debug_input, nil)
-     |> assign(:debug_result, nil)
-     |> assign(:debug_error, nil)}
+     |> assign(:error, nil)}
   end
 
   defp create_empty_grid(size) do

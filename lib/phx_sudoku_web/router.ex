@@ -17,8 +17,7 @@ defmodule PhxSudokuWeb.Router do
   scope "/", PhxSudokuWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
-    live "/sudoku", SudokuLive, :index
+    live "/", SudokuLive, :index
   end
 
   # Other scopes may use custom stacks.

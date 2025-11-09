@@ -105,7 +105,8 @@
             <div class="flex-1 flex flex-col items-center w-full lg:w-auto">
               <h2 class="text-xl font-semibold mb-3 text-center">Solution</h2>
               <div
-                class="grid grid-cols-9 gap-0 border-2 border-primary rounded-lg overflow-hidden w-[360px] sm:w-[432px]"
+                class="grid grid-cols-9 gap-0 border-2 border-primary rounded-lg overflow-hidden"
+                style="width: 432px;"
               >
                 <%= for {row, row_idx} <- Enum.with_index(@solved_grid) do %>
                   <%= for {cell_value, col_idx} <- Enum.with_index(row) do %>
@@ -148,30 +149,6 @@
             </div>
           <% end %>
         </div>
-
-        <%= if @debug_input do %>
-          <div class="bg-base-200 rounded-lg p-4 mb-4">
-            <h3 class="text-lg font-semibold mb-2">Debug Info</h3>
-            <div class="space-y-4">
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <h4 class="font-medium mb-2">grid_list (Input to solve function):</h4>
-                  <pre class="bg-base-300 p-2 rounded text-xs overflow-auto max-h-48"><code phx-no-curly-interpolation>{inspect(@debug_input, pretty: true)}</code></pre>
-                </div>
-                <div>
-                  <h4 class="font-medium mb-2">result (Result from solve function):</h4>
-                  <pre class="bg-base-300 p-2 rounded text-xs overflow-auto max-h-48"><code phx-no-curly-interpolation>{if @debug_result, do: inspect(@debug_result, pretty: true), else: "nil"}</code></pre>
-                </div>
-              </div>
-              <%= if @debug_error do %>
-                <div>
-                  <h4 class="font-medium mb-2 text-error">Error Details:</h4>
-                  <pre class="bg-error/20 p-2 rounded text-xs overflow-auto max-h-48 text-error"><code phx-no-curly-interpolation>{@debug_error}</code></pre>
-                </div>
-              <% end %>
-            </div>
-          </div>
-        <% end %>
       </div>
     </div>
   </div>
